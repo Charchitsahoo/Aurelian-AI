@@ -77,6 +77,9 @@ export async function POST(request: Request) {
     messages: await convertToModelMessages(history),
     // A refused request goes to the next model, so there is no point repeating it.
     maxRetries: 0,
+    // Recorded to trace cut-off replies: "stop" means the model finished normally.
+    onFinish: ({ finishReason, text }) =>
+      console.info(`${answeredBy} finished: ${finishReason}, ${text.length} characters`),
     // Models send text in uneven bursts. This passes it on a word at a time.
     experimental_transform: smoothStream({ chunking: "word", delayInMs: 8 }),
     onError: ({ error }) =>

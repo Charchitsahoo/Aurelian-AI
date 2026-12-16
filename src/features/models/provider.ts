@@ -14,6 +14,12 @@ import { models, type Model } from "@/features/models/models";
 /** How long a model may stay silent before the next one is tried. */
 const SILENCE_LIMIT_MS = 10_000;
 
+/** A model that just failed is tried last for this long, so the next question does not wait on it. */
+const REST_MS = 60_000;
+// Kept in this server's memory only. A fresh server simply starts with an empty list.
+const restingUntil = new Map<string, number>();
+const isResting = (model: Model) => (restingUntil.get(model.id) ?? 0) > Date.now();
+
 function isConfigured(model: Model) {
   return Boolean(
     model.provider === "google"
@@ -110,14 +116,17 @@ export function withFallback(list: Model[], onAnswer: (id: string) => void): Lan
     doGenerate: () => Promise.reject(new Error("Only streaming is supported.")),
     async doStream(options) {
       let lastError: unknown;
-      for (const model of list) {
+      const ordered = [...list].sort((a, b) => Number(isResting(a)) - Number(isResting(b)));
+      for (const model of ordered) {
         try {
           const result = await start(model, options);
+          restingUntil.delete(model.id);
           onAnswer(model.id);
           return result;
         } catch (error) {
           if (options.abortSignal?.aborted) throw error;
           lastError = error;
+          restingUntil.set(model.id, Date.now() + REST_MS);
           console.error(`${model.id} did not reply:`, error instanceof Error ? error.message : error);
         }
       }

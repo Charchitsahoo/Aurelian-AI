@@ -9,7 +9,7 @@ export default async function ChatLayout({ children }: { children: React.ReactNo
   const chats = await getDb().chat.findMany({
     where: { userId: user.id },
     orderBy: { updatedAt: "desc" },
-    select: { id: true, title: true },
+    select: { id: true, title: true, favorite: true },
     take: 100,
   });
 

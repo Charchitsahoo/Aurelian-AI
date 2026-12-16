@@ -35,3 +35,13 @@ export async function deleteChat(chatId: string, isOpen: boolean) {
   revalidatePath("/", "layout");
   if (isOpen) redirect("/");
 }
+
+export async function setFavorite(chatId: string, favorite: boolean) {
+  const user = await requireUser();
+  const id = z.string().parse(chatId);
+  // Plain SQL leaves `updatedAt` alone, so starring does not reorder the list.
+  await getDb().$executeRaw`
+    UPDATE "chat" SET "favorite" = ${z.boolean().parse(favorite)}
+    WHERE "id" = ${id} AND "userId" = ${user.id}`;
+  revalidatePath("/", "layout");
+}

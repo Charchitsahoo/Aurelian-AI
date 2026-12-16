@@ -7,7 +7,7 @@ A multi-user AI chat app with live streaming replies, saved history and automati
 - Google sign-in, with each user's chats private to them
 - Replies that stream in as they are written, formatted with Markdown
 - A choice of models, with automatic backup when one is busy, silent or out of free quota
-- Chat history: reopen or delete past conversations
+- Chat history: reopen, star or delete past conversations
 - A daily message limit per user, counted safely under simultaneous requests
 - Light and dark themes, and a layout that works on phones
 

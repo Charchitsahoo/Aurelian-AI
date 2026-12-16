@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { History, MessagesSquare, Zap } from "lucide-react";
 
+import { Brand } from "@/components/brand/brand";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { isGoogleConfigured } from "@/lib/auth";
@@ -19,9 +20,10 @@ export default async function SignInPage() {
   const configured = isGoogleConfigured();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6">
+    <div className="backdrop flex flex-1 flex-col md:p-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col bg-card px-6 md:rounded-[2rem] md:shadow-2xl">
       <header className="flex h-16 items-center justify-between">
-        <span className="font-semibold tracking-tight">{siteConfig.name}</span>
+        <Brand />
         <ThemeToggle />
       </header>
 
@@ -46,7 +48,7 @@ export default async function SignInPage() {
 
         <ul className="grid w-full gap-4 text-left sm:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-xl border bg-card p-5">
+            <li key={title} className="rounded-2xl border bg-card p-5 shadow-sm">
               <Icon className="mb-3 size-5 text-primary" aria-hidden />
               <h2 className="font-medium">{title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
@@ -60,6 +62,7 @@ export default async function SignInPage() {
           Privacy
         </Link>
       </footer>
+    </div>
     </div>
   );
 }

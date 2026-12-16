@@ -47,9 +47,12 @@ export function Welcome({ name }: { name: string }) {
               <button
                 type="button"
                 onClick={() => setIdea(`${text}: `)}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-card p-4 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border bg-card p-4 text-left text-sm shadow-sm outline-none transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
               >
-                <Icon className="size-4 text-primary" aria-hidden /> {text}
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                {text}
               </button>
             </li>
           ))}

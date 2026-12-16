@@ -7,26 +7,28 @@
   --destructive: oklch(0.55 0.21 27);
   --background: oklch(1 0 0);
   --foreground: oklch(0.16 0.01 300);
-  --primary: oklch(0.52 0.19 330);
+  --primary: oklch(0.43 0.16 320);
   --primary-foreground: oklch(0.99 0 0);
   --muted: oklch(0.96 0.005 300);
   --muted-foreground: oklch(0.5 0.02 300);
-  --accent: oklch(0.95 0.015 320);
+  --accent: oklch(0.95 0.03 320);
+  --bubble: oklch(0.96 0.018 260);
   --accent-foreground: oklch(0.25 0.05 320);
   --card: oklch(0.995 0.002 300);
   --border: oklch(0.91 0.01 300);
-  --ring: oklch(0.62 0.18 330);
+  --ring: oklch(0.6 0.17 320);
 }
 
 .dark {
   --destructive: oklch(0.7 0.19 22);
   --background: oklch(0.17 0.012 300);
   --foreground: oklch(0.96 0.005 300);
-  --primary: oklch(0.72 0.17 330);
+  --primary: oklch(0.8 0.12 320);
   --primary-foreground: oklch(0.18 0.03 320);
   --muted: oklch(0.24 0.015 300);
   --muted-foreground: oklch(0.72 0.02 300);
-  --accent: oklch(0.28 0.035 320);
+  --accent: oklch(0.29 0.05 320);
+  --bubble: oklch(0.28 0.035 265);
   --accent-foreground: oklch(0.96 0.01 320);
   --card: oklch(0.205 0.015 300);
   --border: oklch(0.3 0.02 300);
@@ -42,6 +44,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-bubble: var(--bubble);
   --color-accent-foreground: var(--accent-foreground);
   --color-card: var(--card);
   --color-border: var(--border);
@@ -58,6 +61,30 @@
   body {
     @apply bg-background font-sans text-foreground;
   }
+}
+
+/* Soft colour wash behind the frosted panel. */
+.backdrop {
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, oklch(0.9 0.03 130), transparent 70%),
+    radial-gradient(50rem 40rem at 100% 10%, oklch(0.9 0.04 320), transparent 70%),
+    radial-gradient(60rem 40rem at 60% 100%, oklch(0.9 0.035 250), transparent 70%),
+    oklch(0.93 0.005 100);
+}
+.dark .backdrop,
+.dark.backdrop {
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, oklch(0.27 0.035 140), transparent 70%),
+    radial-gradient(50rem 40rem at 100% 10%, oklch(0.28 0.06 320), transparent 70%),
+    radial-gradient(60rem 40rem at 60% 100%, oklch(0.27 0.05 255), transparent 70%),
+    oklch(0.14 0.01 300);
+}
+
+/* Frosted glass. */
+.glass {
+  background: color-mix(in oklab, var(--card) 55%, transparent);
+  backdrop-filter: blur(24px);
+  border-color: color-mix(in oklab, var(--card) 70%, transparent);
 }
 
 /* Formatting for model replies. */

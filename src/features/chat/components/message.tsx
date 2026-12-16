@@ -17,7 +17,7 @@ const components: Components = {
 export const Message = memo(function Message({ role, text, model, streaming }: Props) {
   if (role === "user") {
     return (
-      <div className="ml-auto max-w-[85%] rounded-2xl bg-accent px-4 py-2 break-words whitespace-pre-wrap text-accent-foreground">
+      <div className="ml-auto max-w-[85%] rounded-3xl rounded-br-lg bg-bubble px-5 py-3 break-words whitespace-pre-wrap">
         {text}
       </div>
     );

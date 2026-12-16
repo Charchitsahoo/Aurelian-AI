@@ -5,7 +5,6 @@ import { ArrowUp, Square } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MAX_MESSAGE_LENGTH } from "@/features/chat/limits";
-import { ModelSelect } from "@/features/models/components/model-select";
 
 type Props = {
   onSend: (text: string) => void | Promise<void>;
@@ -30,7 +29,7 @@ export function Composer({ onSend, busy, onStop, initialText = "" }: Props) {
 
   return (
     <form
-      className="rounded-2xl border bg-card p-2 focus-within:ring-2 focus-within:ring-ring"
+      className="flex items-end gap-2 rounded-3xl border bg-card p-2 shadow-lg shadow-black/5 focus-within:ring-2 focus-within:ring-ring"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -40,7 +39,7 @@ export function Composer({ onSend, busy, onStop, initialText = "" }: Props) {
         aria-label="Message"
         autoFocus={Boolean(initialText)}
         placeholder="Ask anything…"
-        rows={2}
+        rows={1}
         maxLength={MAX_MESSAGE_LENGTH}
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -50,20 +49,23 @@ export function Composer({ onSend, busy, onStop, initialText = "" }: Props) {
             void submit();
           }
         }}
-        className="max-h-40 w-full resize-none bg-transparent px-2 py-1 text-sm outline-none field-sizing-content"
+        className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-3 py-2 text-sm outline-none field-sizing-content"
       />
-      <div className="flex items-center justify-between">
-        <ModelSelect />
-        {busy && onStop ? (
-          <Button type="button" size="icon" aria-label="Stop" onClick={onStop}>
-            <Square />
-          </Button>
-        ) : (
-          <Button type="submit" size="icon" aria-label="Send" disabled={busy || !text.trim()}>
-            <ArrowUp />
-          </Button>
-        )}
-      </div>
+      {busy && onStop ? (
+        <Button type="button" size="icon" className="rounded-full" aria-label="Stop" onClick={onStop}>
+          <Square />
+        </Button>
+      ) : (
+        <Button
+          type="submit"
+          size="icon"
+          className="rounded-full"
+          aria-label="Send"
+          disabled={busy || !text.trim()}
+        >
+          <ArrowUp />
+        </Button>
+      )}
     </form>
   );
 }

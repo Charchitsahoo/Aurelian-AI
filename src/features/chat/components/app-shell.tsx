@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, Plus, X } from "lucide-react";
 
+import { Brand } from "@/components/brand/brand";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/lib/site";
+import { ModelSelect } from "@/features/models/components/model-select";
 import { cn } from "@/lib/utils";
 
 type Props = { chatList: React.ReactNode; userMenu: React.ReactNode; children: React.ReactNode };
 
 export function AppShell({ chatList, userMenu, children }: Props) {
-  // Only matters on small screens, where the sidebar is a drawer.
+  // `open` is the drawer on small screens. `collapsed` hides the sidebar on wide ones.
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -24,60 +26,84 @@ export function AppShell({ chatList, userMenu, children }: Props) {
   }, [open]);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
-      {open && <div className="fixed inset-0 z-10 bg-black/50 md:hidden" onClick={close} />}
+    <div className="backdrop flex h-dvh overflow-hidden md:p-4">
+      <div className="glass flex min-w-0 flex-1 overflow-hidden md:rounded-[2rem] md:border md:p-2 md:shadow-2xl">
+        {/* The chat canvas. */}
+        <div className="flex min-w-0 flex-1 flex-col bg-card md:rounded-3xl md:shadow-sm">
+          <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
+            <Brand />
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <Button
+                variant="outline"
+                size="icon"
+                className="hidden rounded-full bg-muted md:inline-flex"
+                aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                {collapsed ? <ChevronLeft /> : <ChevronRight />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="Open sidebar"
+                onClick={() => setOpen(true)}
+              >
+                <Menu />
+              </Button>
+            </div>
+          </header>
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</main>
+        </div>
 
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-20 flex w-72 flex-col border-r bg-card transition-[translate,visibility] md:visible md:static md:w-64 md:translate-x-0",
-          open ? "translate-x-0" : "invisible -translate-x-full",
-        )}
-      >
-        <div className="space-y-3 p-3">
-          <div className="flex h-8 items-center justify-between px-1">
-            <span className="font-semibold tracking-tight">{siteConfig.name}</span>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Close sidebar" onClick={close}>
-              <X />
-            </Button>
-          </div>
-          <Button asChild className="w-full">
+        {open && <div className="fixed inset-0 z-10 bg-black/40 md:hidden" onClick={close} />}
+
+        <aside
+          className={cn(
+            "fixed inset-y-0 right-0 z-20 flex w-72 flex-col gap-6 bg-card p-4 shadow-2xl transition-[translate,visibility]",
+            "md:visible md:static md:translate-x-0 md:bg-transparent md:shadow-none",
+            open ? "translate-x-0" : "invisible translate-x-full",
+            collapsed && "md:hidden",
+          )}
+        >
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-medium">AI Model</h2>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Close sidebar" onClick={close}>
+                <X />
+              </Button>
+            </div>
+            <ModelSelect />
+          </section>
+
+          <Button asChild variant="outline" className="w-full rounded-full bg-card shadow-sm">
             <Link href="/" onClick={close}>
               <Plus /> New chat
             </Link>
           </Button>
-        </div>
 
-        <nav
-          aria-label="Chat history"
-          className="flex-1 overflow-y-auto px-2"
-          // Choosing a chat closes the drawer on small screens.
-          onClick={(event) => (event.target as Element).closest("a") && close()}
-        >
-          <h2 className="mb-2 px-2 text-xs font-medium text-muted-foreground">Your chats</h2>
-          {chatList}
-        </nav>
-
-        <div className="p-3">
-          {userMenu}
-          <Link
-            href="/privacy"
-            className="mt-2 block text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+          <nav
+            aria-label="Chat history"
+            className="flex min-h-0 flex-1 flex-col gap-3"
+            // Choosing a chat closes the drawer on small screens.
+            onClick={(event) => (event.target as Element).closest("a") && close()}
           >
-            Privacy
-          </Link>
-        </div>
-      </aside>
+            <h2 className="text-lg font-medium">Conversations</h2>
+            {chatList}
+          </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
-          <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open sidebar" onClick={() => setOpen(true)}>
-            <Menu />
-          </Button>
-          <div className="ml-auto">
-            <ThemeToggle />
+          <div>
+            {userMenu}
+            <Link
+              href="/privacy"
+              className="mt-2 block text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Privacy
+            </Link>
           </div>
-        </header>
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</main>
+        </aside>
       </div>
     </div>
   );
