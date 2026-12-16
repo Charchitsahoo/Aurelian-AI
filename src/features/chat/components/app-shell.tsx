@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, MessageSquare, Plus, X } from "lucide-react";
+import { Menu, Plus, X } from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-type Props = { userMenu: React.ReactNode; children: React.ReactNode };
+type Props = { chatList: React.ReactNode; userMenu: React.ReactNode; children: React.ReactNode };
 
-export function AppShell({ userMenu, children }: Props) {
+export function AppShell({ chatList, userMenu, children }: Props) {
   // Only matters on small screens, where the sidebar is a drawer.
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -47,11 +47,14 @@ export function AppShell({ userMenu, children }: Props) {
           </Button>
         </div>
 
-        <nav aria-label="Chat history" className="flex-1 overflow-y-auto px-4">
-          <h2 className="mb-2 text-xs font-medium text-muted-foreground">Your chats</h2>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MessageSquare className="size-4" aria-hidden /> No chats yet.
-          </p>
+        <nav
+          aria-label="Chat history"
+          className="flex-1 overflow-y-auto px-2"
+          // Choosing a chat closes the drawer on small screens.
+          onClick={(event) => (event.target as Element).closest("a") && close()}
+        >
+          <h2 className="mb-2 px-2 text-xs font-medium text-muted-foreground">Your chats</h2>
+          {chatList}
         </nav>
 
         <div className="p-3">{userMenu}</div>

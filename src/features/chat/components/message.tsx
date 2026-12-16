@@ -1,8 +1,18 @@
 import { memo } from "react";
+import Markdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { modelName } from "@/features/models/models";
 
 type Props = { role: string; text: string; model?: string };
+
+const components: Components = {
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
+};
 
 export const Message = memo(function Message({ role, text, model }: Props) {
   if (role === "user") {
@@ -15,7 +25,12 @@ export const Message = memo(function Message({ role, text, model }: Props) {
 
   return (
     <div className="min-w-0 break-words">
-      <div className="whitespace-pre-wrap">{text}</div>
+      <div className="markdown">
+        {/* Images are left out: loading one would contact whatever address the reply names. */}
+        <Markdown remarkPlugins={[remarkGfm]} components={components} disallowedElements={["img"]}>
+          {text}
+        </Markdown>
+      </div>
       {model && <p className="mt-1 text-xs text-muted-foreground">{modelName(model)}</p>}
     </div>
   );

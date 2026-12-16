@@ -2,9 +2,17 @@ import "server-only";
 
 import { google } from "@ai-sdk/google";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type {
+  LanguageModelV4,
+  LanguageModelV4CallOptions,
+  LanguageModelV4StreamPart,
+  LanguageModelV4StreamResult,
+} from "@ai-sdk/provider";
 
 import { models, type Model } from "@/features/models/models";
+
+/** How long a model may stay silent before the next one is tried. */
+const SILENCE_LIMIT_MS = 15_000;
 
 function isConfigured(model: Model) {
   return Boolean(
@@ -32,7 +40,51 @@ export function candidates(selectedId: string) {
 }
 
 /**
- * One model that moves on to the next candidate when a request is refused,
+ * Starts a reply and waits for its first words, so that a model which fails, stalls or
+ * sends nothing can still be replaced. After that the reply is passed through untouched.
+ */
+async function start(model: Model, options: LanguageModelV4CallOptions) {
+  const silence = new AbortController();
+  const timer = setTimeout(() => silence.abort(), SILENCE_LIMIT_MS);
+  const signals = options.abortSignal ? [options.abortSignal, silence.signal] : [silence.signal];
+
+  try {
+    const result = await create(model).doStream({ ...options, abortSignal: AbortSignal.any(signals) });
+    const reader = result.stream.getReader();
+    const early: LanguageModelV4StreamPart[] = [];
+
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error("The reply was empty.");
+      if (value.type === "error") throw value.error;
+      early.push(value);
+      // A model that is thinking is not stalled.
+      if (value.type === "reasoning-delta") clearTimeout(timer);
+      if (value.type === "text-delta" && value.delta) break;
+    }
+
+    const stream = new ReadableStream<LanguageModelV4StreamPart>({
+      start(controller) {
+        early.forEach((part) => controller.enqueue(part));
+      },
+      async pull(controller) {
+        const { done, value } = await reader.read();
+        if (done) controller.close();
+        else controller.enqueue(value);
+      },
+      cancel: (reason) => reader.cancel(reason),
+    });
+    return { ...result, stream } satisfies LanguageModelV4StreamResult;
+  } catch (error) {
+    if (silence.signal.aborted) throw new Error("No reply in time.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * One model that moves on to the next candidate when one cannot reply,
  * for example when a free limit is used up. `onAnswer` reports which one replied.
  */
 export function withFallback(list: Model[], onAnswer: (id: string) => void): LanguageModelV4 {
@@ -46,13 +98,13 @@ export function withFallback(list: Model[], onAnswer: (id: string) => void): Lan
       let lastError: unknown;
       for (const model of list) {
         try {
-          const result = await create(model).doStream(options);
+          const result = await start(model, options);
           onAnswer(model.id);
           return result;
         } catch (error) {
           if (options.abortSignal?.aborted) throw error;
           lastError = error;
-          console.error(`${model.id} refused the request:`, error instanceof Error ? error.message : error);
+          console.error(`${model.id} did not reply:`, error instanceof Error ? error.message : error);
         }
       }
       throw lastError;

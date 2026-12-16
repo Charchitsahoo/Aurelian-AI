@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { MAX_MESSAGE_LENGTH } from "@/features/chat/limits";
@@ -21,5 +23,15 @@ export async function createChat(text: string) {
     },
   });
 
+  revalidatePath("/", "layout");
   return chat.id;
+}
+
+/** Deletes a chat and its messages. `isOpen` leaves the page of the chat being removed. */
+export async function deleteChat(chatId: string, isOpen: boolean) {
+  const user = await requireUser();
+  // Filtering by owner means nobody can delete another user's chat.
+  await getDb().chat.deleteMany({ where: { id: z.string().parse(chatId), userId: user.id } });
+  revalidatePath("/", "layout");
+  if (isOpen) redirect("/");
 }

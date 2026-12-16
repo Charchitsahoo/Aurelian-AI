@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
@@ -15,6 +16,7 @@ const textOf = (message: ChatMessage) =>
   message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 
 export function Chat({ chatId, initialMessages }: { chatId: string; initialMessages: ChatMessage[] }) {
+  const router = useRouter();
   const bottom = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -40,6 +42,8 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
     id: chatId,
     messages: initialMessages,
     transport,
+    // Moves this chat to the top of the sidebar.
+    onFinish: () => router.refresh(),
   });
 
   // A new chat arrives with one unanswered question: ask for the reply once.
@@ -55,14 +59,17 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
   }, [messages]);
 
   const busy = status === "submitted" || status === "streaming";
-  // A question left without a reply, for example after a failure or an early reload.
-  const unanswered = status === "ready" && !error && messages.at(-1)?.role === "user";
+  const last = messages.at(-1);
+  // No words on screen yet for the latest question.
+  const noReply = last !== undefined && (last.role === "user" || !textOf(last));
+  // For example after a failure, an empty reply or an early reload.
+  const unanswered = status === "ready" && !error && noReply;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4" aria-live="polite">
-          {messages.map((message) => (
+          {messages.filter((message) => textOf(message)).map((message) => (
             <Message
               key={message.id}
               role={message.role}
@@ -70,7 +77,7 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
               model={message.metadata?.model}
             />
           ))}
-          {status === "submitted" && (
+          {busy && noReply && (
             <p className="animate-pulse text-sm text-muted-foreground">Thinking…</p>
           )}
           {unanswered && (
