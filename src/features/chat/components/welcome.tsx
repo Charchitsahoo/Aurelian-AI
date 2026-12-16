@@ -1,7 +1,12 @@
-import { ArrowUp, BookOpen, Code, Lightbulb, PenLine } from "lucide-react";
+"use client";
 
-import { Button } from "@/components/ui/button";
-import { ModelSelect } from "@/features/models/components/model-select";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { BookOpen, Code, Lightbulb, PenLine } from "lucide-react";
+
+import { createChat } from "@/features/chat/actions";
+import { Composer } from "@/features/chat/components/composer";
+import { askOnArrival } from "@/features/chat/pending";
 
 const ideas = [
   { icon: BookOpen, text: "Explain a topic simply" },
@@ -11,6 +16,25 @@ const ideas = [
 ];
 
 export function Welcome({ name }: { name: string }) {
+  const router = useRouter();
+  const [idea, setIdea] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function start(text: string) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const id = await createChat(text);
+      askOnArrival(id);
+      router.push(`/chat/${id}`);
+    } catch (cause) {
+      setError("Could not start the chat. Please try again.");
+      setBusy(false);
+      throw cause;
+    }
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4">
       <div className="flex flex-1 flex-col justify-center gap-6">
@@ -19,30 +43,26 @@ export function Welcome({ name }: { name: string }) {
         </h1>
         <ul className="grid gap-3 sm:grid-cols-2">
           {ideas.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 rounded-xl border bg-card p-4 text-sm">
-              <Icon className="size-4 text-primary" aria-hidden /> {text}
+            <li key={text}>
+              <button
+                type="button"
+                onClick={() => setIdea(`${text}: `)}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-card p-4 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon className="size-4 text-primary" aria-hidden /> {text}
+              </button>
             </li>
           ))}
         </ul>
       </div>
 
       <div>
-        <div className="rounded-2xl border bg-card p-2">
-          <textarea
-            aria-label="Message"
-            placeholder="Ask anything…"
-            rows={2}
-            disabled
-            className="w-full resize-none bg-transparent px-2 py-1 text-sm outline-none disabled:cursor-not-allowed"
-          />
-          <div className="flex items-center justify-between">
-            <ModelSelect />
-            <Button size="icon" aria-label="Send" disabled>
-              <ArrowUp />
-            </Button>
-          </div>
-        </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">Sending messages is not available yet.</p>
+        <Composer key={idea} initialText={idea} onSend={start} busy={busy} />
+        {error && (
+          <p className="mt-2 text-center text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );

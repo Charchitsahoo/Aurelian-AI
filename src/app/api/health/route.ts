@@ -28,15 +28,23 @@ function authSettings(requestUrl: string) {
   };
 }
 
+function aiKeys() {
+  return {
+    gemini: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
+    openrouter: Boolean(process.env.OPENROUTER_API_KEY),
+  };
+}
+
 export async function GET(request: Request) {
   await connection();
   const auth = authSettings(request.url);
+  const ai = aiKeys();
 
   try {
     const users = await getDb().user.count();
-    return Response.json({ database: "connected", users, auth });
+    return Response.json({ database: "connected", users, auth, ai });
   } catch (error) {
     console.error("Database check failed:", error);
-    return Response.json({ database: "unreachable", auth }, { status: 503 });
+    return Response.json({ database: "unreachable", auth, ai }, { status: 503 });
   }
 }

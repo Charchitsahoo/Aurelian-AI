@@ -14,9 +14,13 @@
     "vercel-build": "prisma generate && node scripts/migrate.mjs && next build"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.141",
+    "@ai-sdk/openai-compatible": "^3.0.106",
+    "@ai-sdk/react": "^4.0.203",
     "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "ai": "^7.1.7",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -32,6 +36,7 @@
     "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.5.0",
     "ws": "^8.23.3",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
