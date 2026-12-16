@@ -1,18 +1,21 @@
-# T3 Chat
+# Aurelian AI
 
-An AI chat app built with Next.js 16, TypeScript, Tailwind CSS and shadcn/ui.
+An AI chat app built with Next.js 16, TypeScript, Tailwind CSS, shadcn/ui, Prisma, Neon and Better Auth.
 
 ## Run locally
 
 Needs Node.js 20.9 or newer.
 
+1. Copy `.env.example` to `.env` and fill in the values.
+2. In Google Cloud Console, create a Web application OAuth client with the redirect URI
+   `http://localhost:3000/api/auth/callback/google`.
+3. Run:
+
 ```bash
 npm install
-npm run db:migrate   # needs DATABASE_URL in .env
+npm run db:migrate
 npm run dev
 ```
-
-Open http://localhost:3000.
 
 ## Checks
 
@@ -20,11 +23,16 @@ Open http://localhost:3000.
 npm run check   # types, lint and production build
 ```
 
+## Deploy on Vercel
+
+Add the same variables in the project settings, with `BETTER_AUTH_URL` set to your live address.
+Add `<live address>/api/auth/callback/google` to the Google OAuth client.
+
 ## Progress
 
 - [x] Phase 1: project setup
-- [x] Phase 2: database (Neon + Prisma)
-- [ ] Phase 3: Google sign-in
+- [x] Phase 2: database
+- [x] Phase 3: Google sign-in
 - [ ] Phase 4: app shell
 - [ ] Phase 5: model picker
 - [ ] Phase 6: chat engine

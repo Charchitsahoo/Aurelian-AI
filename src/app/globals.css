@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --destructive: oklch(0.55 0.21 27);
   --background: oklch(1 0 0);
   --foreground: oklch(0.16 0.01 300);
   --primary: oklch(0.52 0.19 330);
@@ -18,6 +19,7 @@
 }
 
 .dark {
+  --destructive: oklch(0.7 0.19 22);
   --background: oklch(0.17 0.012 300);
   --foreground: oklch(0.96 0.005 300);
   --primary: oklch(0.72 0.17 330);
@@ -32,6 +34,7 @@
 }
 
 @theme inline {
+  --color-destructive: var(--destructive);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);

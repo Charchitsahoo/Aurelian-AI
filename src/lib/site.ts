@@ -1,4 +1,4 @@
 export const siteConfig = {
-  name: "T3 Chat",
+  name: "Aurelian AI",
   description: "A fast, simple AI chat app powered by Gemini.",
 };
