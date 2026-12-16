@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { History, MessagesSquare, Zap } from "lucide-react";
 
@@ -53,6 +54,12 @@ export default async function SignInPage() {
           ))}
         </ul>
       </main>
+
+      <footer className="py-4 text-center text-sm text-muted-foreground">
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+          Privacy
+        </Link>
+      </footer>
     </div>
   );
 }

@@ -57,7 +57,15 @@ export function AppShell({ chatList, userMenu, children }: Props) {
           {chatList}
         </nav>
 
-        <div className="p-3">{userMenu}</div>
+        <div className="p-3">
+          {userMenu}
+          <Link
+            href="/privacy"
+            className="mt-2 block text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+          >
+            Privacy
+          </Link>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

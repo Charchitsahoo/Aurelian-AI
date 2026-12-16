@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { HISTORY_LIMIT, MAX_MESSAGE_LENGTH } from "@/features/chat/limits";
 import type { ChatMessage } from "@/features/chat/types";
+import { dailyLimit, releaseDailyMessage, takeDailyMessage } from "@/features/chat/usage";
 import { isModelId } from "@/features/models/models";
 import { candidates, withFallback } from "@/features/models/provider";
 import { getDb } from "@/lib/db";
@@ -44,6 +45,10 @@ export async function POST(request: Request) {
 
   const available = candidates(model);
   if (available.length === 0) return fail(500, "No AI key is set up yet.");
+
+  if (!(await takeDailyMessage(user.id))) {
+    return fail(429, `You have used all ${dailyLimit()} messages for today. The limit resets at midnight UTC.`);
+  }
 
   // Skips the insert when the message is already saved (first reply, or a retry).
   await db.message.createMany({
@@ -89,7 +94,7 @@ export async function POST(request: Request) {
         const content = responseMessage.parts
           .map((part) => (part.type === "text" ? part.text : ""))
           .join("");
-        if (!content) return;
+        if (!content) return releaseDailyMessage(user.id);
 
         await db.message.create({
           data: { id: responseMessage.id, chatId, role: "assistant", content, model: answeredBy },
