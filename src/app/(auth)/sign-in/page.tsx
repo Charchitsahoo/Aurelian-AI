@@ -16,7 +16,7 @@ const features = [
 ];
 
 export default async function SignInPage() {
-  if (await getUser()) redirect("/");
+  if (await getUser()) redirect("/chat");
   const configured = isGoogleConfigured();
 
   return (

@@ -33,7 +33,7 @@ export async function deleteChat(chatId: string, isOpen: boolean) {
   // Filtering by owner means nobody can delete another user's chat.
   await getDb().chat.deleteMany({ where: { id: z.string().parse(chatId), userId: user.id } });
   revalidatePath("/", "layout");
-  if (isOpen) redirect("/");
+  if (isOpen) redirect("/chat");
 }
 
 export async function setFavorite(chatId: string, favorite: boolean) {

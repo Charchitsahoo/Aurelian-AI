@@ -79,7 +79,7 @@ export function AppShell({ chatList, userMenu, children }: Props) {
           </section>
 
           <Button asChild variant="outline" className="w-full rounded-full bg-card shadow-sm">
-            <Link href="/" onClick={close}>
+            <Link href="/chat" onClick={close}>
               <Plus /> New chat
             </Link>
           </Button>

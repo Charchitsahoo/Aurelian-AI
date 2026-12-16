@@ -80,6 +80,95 @@
     oklch(0.14 0.01 300);
 }
 
+/* Landing page sky and city colours. */
+.scene {
+  --sky-top: oklch(0.86 0.06 250);
+  --sky-bottom: oklch(0.95 0.045 75);
+  --sun: oklch(0.88 0.13 85);
+  --hill: oklch(0.76 0.05 280);
+  --rock: oklch(0.5 0.055 305);
+  --stone: oklch(0.42 0.07 310);
+  --town: oklch(0.34 0.07 315);
+  --ground: oklch(0.27 0.05 310);
+  --window: oklch(0.86 0.1 85);
+}
+.dark .scene {
+  --sky-top: oklch(0.17 0.05 285);
+  --sky-bottom: oklch(0.32 0.09 320);
+  --sun: oklch(0.93 0.02 90);
+  --hill: oklch(0.27 0.06 300);
+  --rock: oklch(0.235 0.05 305);
+  --stone: oklch(0.19 0.04 300);
+  --town: oklch(0.15 0.03 300);
+  --ground: oklch(0.12 0.02 300);
+  --window: oklch(0.84 0.14 80);
+}
+
+/* Parts of the page slide in as they are scrolled to. Without scripts they simply show. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    translate: 0 2.5rem;
+    transition:
+      opacity 0.8s ease,
+      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal[data-shown] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .reveal img {
+    scale: 1.15;
+    transition: scale 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal[data-shown] img {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .drift {
+    animation: drift 60s linear infinite alternate;
+  }
+  .twinkle {
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  .wave {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: wave 2.4s ease-in-out infinite;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -0.6rem;
+  }
+}
+@keyframes drift {
+  from {
+    translate: -40px 0;
+  }
+  to {
+    translate: 90px 0;
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes wave {
+  50% {
+    transform: scaleX(0.75) skewY(8deg);
+  }
+}
+
 /* Frosted glass. */
 .glass {
   background: color-mix(in oklab, var(--card) 55%, transparent);

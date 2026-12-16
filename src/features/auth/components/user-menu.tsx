@@ -1,28 +1,39 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { LoaderCircle, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
-  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function signOut() {
-    await authClient.signOut();
-    router.replace("/sign-in");
-    router.refresh();
+    setLeaving(true);
+    setFailed(false);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw error;
+      // One full page load, which also drops everything held for this user.
+      window.location.replace("/");
+    } catch {
+      setLeaving(false);
+      setFailed(true);
+    }
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl border bg-card p-3 shadow-sm text-left">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{name}</p>
-        <p className="truncate text-xs text-muted-foreground">{email}</p>
+    <div className="flex items-center gap-2 rounded-2xl border bg-card p-3 text-left shadow-sm">
+      <div className="min-w-0 flex-1" aria-live="polite">
+        <p className="truncate text-sm font-medium">{leaving ? "Signing out…" : name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {failed ? "Could not sign out. Try again." : email}
+        </p>
       </div>
-      <Button variant="ghost" size="icon" aria-label="Sign out" onClick={signOut}>
-        <LogOut />
+      <Button variant="ghost" size="icon" aria-label="Sign out" disabled={leaving} onClick={signOut}>
+        {leaving ? <LoaderCircle className="animate-spin" /> : <LogOut />}
       </Button>
     </div>
   );
