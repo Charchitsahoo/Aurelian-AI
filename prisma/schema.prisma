@@ -123,3 +123,12 @@ model Login {
   @@index([createdAt])
   @@map("login")
 }
+
+// Free messages used without signing in, counted per browser, per address per day and per day.
+model GuestUsage {
+  key       String   @id
+  count     Int      @default(0)
+  updatedAt DateTime @default(now())
+
+  @@map("guest_usage")
+}

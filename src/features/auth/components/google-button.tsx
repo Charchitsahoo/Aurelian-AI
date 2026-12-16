@@ -12,7 +12,7 @@ export function GoogleButton({ disabled }: { disabled?: boolean }) {
   async function signIn() {
     setPending(true);
     setError(undefined);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/chat" });
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/try/continue" });
     if (error) {
       setError(error.message ?? "Sign-in failed. Please try again.");
       setPending(false);

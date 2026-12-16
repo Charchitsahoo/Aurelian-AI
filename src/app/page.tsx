@@ -21,7 +21,7 @@ const steps = [
 
 export default async function LandingPage() {
   const user = await getUser();
-  const start = user ? "/chat" : "/sign-in";
+  const start = user ? "/chat" : "/try";
 
   return (
     <div className="flex flex-1 flex-col overflow-x-clip">
@@ -31,7 +31,7 @@ export default async function LandingPage() {
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <Button asChild className="rounded-full">
-              <Link href={start}>{user ? "Open app" : "Sign in"}</Link>
+              <Link href={user ? "/chat" : "/sign-in"}>{user ? "Open app" : "Sign in"}</Link>
             </Button>
           </div>
         </div>
@@ -94,10 +94,10 @@ export default async function LandingPage() {
               <Image src="/logo.png" alt="" width={88} height={88} className="float" />
               <Button asChild size="lg" className="rounded-full">
                 <Link href={start}>
-                  {user ? "Back to your chats" : "Get started free"} <ArrowRight />
+                  {user ? "Back to your chats" : "Try it free"} <ArrowRight />
                 </Link>
               </Button>
-              <p className="text-sm text-muted-foreground">A daily message limit applies.</p>
+              <p className="text-sm text-muted-foreground">Two messages free without signing in. A daily limit applies after that.</p>
             </Reveal>
           </div>
         </section>

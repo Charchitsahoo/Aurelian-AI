@@ -22,6 +22,7 @@ export default async function AdminPage() {
     ["Sign-ins", totals.signIns],
     ["Messages sent", totals.messages],
     ["Saved chats", totals.chats],
+    ["Free-try messages", totals.guestMessages],
   ] as const;
 
   return (
@@ -44,7 +45,7 @@ export default async function AdminPage() {
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-7">
           {cards.map(([label, value]) => (
             <div key={label} className="rounded-2xl border bg-card p-4 shadow-sm">
               <dt className="text-xs text-muted-foreground">{label}</dt>

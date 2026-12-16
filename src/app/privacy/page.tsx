@@ -28,6 +28,20 @@ export default function PrivacyPage() {
         you have. The dashboard does not show what you wrote.
       </p>
 
+      <h2 className="font-semibold">Trying it without signing in</h2>
+      <p>
+        Free-try messages are sent to the model providers but not saved in this app&apos;s
+        database. The chat stays in your browser, and is saved to your account only if you sign in.
+        A cookie and a scrambled form of your IP address are used to count the free messages.
+      </p>
+
+      <h2 className="font-semibold">Visit statistics</h2>
+      <p>
+        Vercel, which hosts this app, counts page views and measures how fast pages load. This
+        includes the page address, the site you came from, your country and your device and browser
+        type. It does not include your messages.
+      </p>
+
       <h2 className="font-semibold">Who else receives your messages</h2>
       <p>
         To write a reply, your message and the recent messages of that chat are sent to Google

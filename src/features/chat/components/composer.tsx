@@ -11,9 +11,10 @@ type Props = {
   busy?: boolean;
   onStop?: () => void;
   initialText?: string;
+  maxLength?: number;
 };
 
-export function Composer({ onSend, busy, onStop, initialText = "" }: Props) {
+export function Composer({ onSend, busy, onStop, initialText = "", maxLength = MAX_MESSAGE_LENGTH }: Props) {
   const [text, setText] = useState(initialText);
 
   async function submit() {
@@ -40,7 +41,7 @@ export function Composer({ onSend, busy, onStop, initialText = "" }: Props) {
         autoFocus={Boolean(initialText)}
         placeholder="Ask anything…"
         rows={1}
-        maxLength={MAX_MESSAGE_LENGTH}
+        maxLength={maxLength}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {

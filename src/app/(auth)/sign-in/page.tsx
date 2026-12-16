@@ -39,6 +39,9 @@ export default async function SignInPage() {
 
         <div className="flex flex-col items-center gap-2">
           <GoogleButton disabled={!configured} />
+          <Link href="/try" className="text-sm underline underline-offset-4">
+            Or try 2 messages without signing in
+          </Link>
           {!configured && (
             <p className="text-sm text-muted-foreground">
               Sign-in is not set up yet. Add the Google keys to your environment.

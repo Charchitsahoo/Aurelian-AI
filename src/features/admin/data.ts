@@ -26,6 +26,7 @@ type Totals = {
   chats: number;
   messages: number;
   signIns: number;
+  guestMessages: number;
 };
 
 /** Numbers for the dashboard. Chat titles and message text are never read. */
@@ -47,7 +48,8 @@ export async function getDashboard() {
         ) AS a)::int AS "activeToday",
         (SELECT count(*) FROM "chat")::int AS "chats",
         (SELECT coalesce(sum("count"), 0) FROM "usage")::int AS "messages",
-        (SELECT count(*) FROM "login")::int AS "signIns"`,
+        (SELECT count(*) FROM "login")::int AS "signIns",
+        (SELECT coalesce(sum("count"), 0) FROM "guest_usage" WHERE "key" LIKE 'all:%')::int AS "guestMessages"`,
     db.$queryRaw<UserRow[]>`
       SELECT u."id", u."name", u."email", u."createdAt" AS "joined",
         l."lastSignIn",

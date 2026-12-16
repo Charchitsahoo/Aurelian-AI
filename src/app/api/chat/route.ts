@@ -1,19 +1,11 @@
-import {
-  convertToModelMessages,
-  createUIMessageStreamResponse,
-  generateId,
-  smoothStream,
-  streamText,
-  toUIMessageStream,
-  type ToolSet,
-} from "ai";
 import { z } from "zod";
 
 import { HISTORY_LIMIT, MAX_MESSAGE_LENGTH } from "@/features/chat/limits";
+import { streamReply } from "@/features/chat/reply";
 import type { ChatMessage } from "@/features/chat/types";
 import { dailyLimit, releaseDailyMessage, takeDailyMessage } from "@/features/chat/usage";
 import { isModelId } from "@/features/models/models";
-import { candidates, withFallback } from "@/features/models/provider";
+import { candidates } from "@/features/models/provider";
 import { getDb } from "@/lib/db";
 import { getUser } from "@/lib/session";
 
@@ -68,45 +60,14 @@ export async function POST(request: Request) {
     parts: [{ type: "text", text: row.content }],
   }));
 
-  let answeredBy: string = available[0].id;
+  return streamReply({
+    history,
+    available,
+    onReply: async ({ id, content, model }) => {
+      if (!content) return releaseDailyMessage(user.id);
 
-  const result = streamText({
-    model: withFallback(available, (id) => {
-      answeredBy = id;
-    }),
-    messages: await convertToModelMessages(history),
-    // A refused request goes to the next model, so there is no point repeating it.
-    maxRetries: 0,
-    // Recorded to trace cut-off replies: "stop" means the model finished normally.
-    onFinish: ({ finishReason, text }) =>
-      console.info(`${answeredBy} finished: ${finishReason}, ${text.length} characters`),
-    // Models send text in uneven bursts. This passes it on a word at a time.
-    experimental_transform: smoothStream({ chunking: "word", delayInMs: 8 }),
-    onError: ({ error }) =>
-      console.error("AI request failed:", error instanceof Error ? error.message : error),
-  });
-  // Keep generating and save the reply even if the tab is closed.
-  result.consumeStream();
-
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream<ToolSet, ChatMessage>({
-      stream: result.stream,
-      originalMessages: history,
-      generateMessageId: generateId,
-      sendReasoning: false,
-      messageMetadata: ({ part }) => (part.type === "finish" ? { model: answeredBy } : undefined),
-      onError: () => "The free models are busy or used up for now. Please try again later.",
-      onEnd: async ({ responseMessage }) => {
-        const content = responseMessage.parts
-          .map((part) => (part.type === "text" ? part.text : ""))
-          .join("");
-        if (!content) return releaseDailyMessage(user.id);
-
-        await db.message.create({
-          data: { id: responseMessage.id, chatId, role: "assistant", content, model: answeredBy },
-        });
-        await db.chat.update({ where: { id: chatId }, data: { updatedAt: new Date() } });
-      },
-    }),
+      await db.message.create({ data: { id, chatId, role: "assistant", content, model } });
+      await db.chat.update({ where: { id: chatId }, data: { updatedAt: new Date() } });
+    },
   });
 }
