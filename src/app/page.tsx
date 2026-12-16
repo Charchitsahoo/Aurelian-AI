@@ -1,59 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, History, Layers, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Brand } from "@/components/brand/brand";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { photoPage, type PhotoInfo } from "@/features/landing/commons";
-import { Photo } from "@/features/landing/photo";
+import { photoPage } from "@/features/landing/commons";
 import { Reveal } from "@/features/landing/reveal";
 import { Skyline } from "@/features/landing/skyline";
+import { stops } from "@/features/landing/stops";
+import { Walk } from "@/features/landing/walk";
 import { getUser } from "@/lib/session";
 import { siteConfig } from "@/lib/site";
-import { cn } from "@/lib/utils";
-
-const stops: { icon: typeof Zap; place: string; title: string; text: string; photo: PhotoInfo }[] = [
-  {
-    icon: Zap,
-    place: "Castle Rock",
-    title: "Answers that arrive as you read",
-    text: "Replies stream in word by word, with headings, lists, tables and code laid out properly.",
-    photo: {
-      file: "Castle Rock Edinburgh.jpg",
-      alt: "Edinburgh Castle on its rock, seen from Princes Street Gardens",
-      author: "Scglossop1",
-      license: "CC BY-SA 4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    },
-  },
-  {
-    icon: History,
-    place: "Calton Hill",
-    title: "Every conversation, where you left it",
-    text: "Your chats are saved and private to you. Reopen them, star the good ones, or delete them.",
-    photo: {
-      file: "View Of Edinburgh From Calton Hill Scotland United Kingdom (104800359).jpeg",
-      alt: "Edinburgh at dusk from Calton Hill, with the Dugald Stewart Monument",
-      author: "Giuseppe Milo",
-      license: "CC BY 3.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
-    },
-  },
-  {
-    icon: Layers,
-    place: "Victoria Street",
-    title: "Pick a model, with a backup ready",
-    text: "Choose between Gemini and OpenRouter models. If one is busy, the next one answers.",
-    photo: {
-      file: "Victoria Street in Edinburgh, Scotland, United Kingdom - 50436347402.jpg",
-      alt: "The curved, colourful shopfronts of Victoria Street",
-      author: "Ralf Steinberger",
-      license: "CC BY 2.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
-    },
-  },
-];
 
 const steps = [
   { title: "Sign in", text: "Use your Google account. There is no password to create." },
@@ -104,27 +62,13 @@ export default async function LandingPage() {
           <Skyline />
         </section>
 
-        <section id="tour" className="mx-auto flex max-w-6xl scroll-mt-20 flex-col gap-24 px-4 py-24">
-          <Reveal className="text-center">
+        <div className="px-4 py-20 text-center">
+          <Reveal>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A walk through the city</h2>
-            <p className="mt-3 text-muted-foreground">Three stops, three things the app does well.</p>
+            <p className="mt-3 text-muted-foreground">Keep scrolling. Your guide will show you around.</p>
           </Reveal>
-          {stops.map(({ icon: Icon, place, title, text, photo }, i) => (
-            <article key={place} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <Reveal className={cn(i % 2 === 1 && "md:order-last")}>
-                <Photo {...photo} />
-              </Reveal>
-              <Reveal delay={150}>
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent text-primary">
-                  <Icon aria-hidden />
-                </span>
-                <p className="mt-5 text-sm font-medium tracking-widest text-primary uppercase">{place}</p>
-                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h3>
-                <p className="mt-3 text-lg text-muted-foreground">{text}</p>
-              </Reveal>
-            </article>
-          ))}
-        </section>
+        </div>
+        <Walk />
 
         <section className="backdrop px-4 py-24">
           <div className="mx-auto max-w-4xl">
@@ -162,7 +106,7 @@ export default async function LandingPage() {
       <footer className="mx-auto w-full max-w-6xl space-y-2 px-4 py-8 text-xs text-muted-foreground">
         <p>
           Photos from Wikimedia Commons, shown resized and cropped:{" "}
-          {stops.map(({ place, photo }, i) => (
+          {stops.flatMap(({ place, photo }) => (photo ? [{ place, photo }] : [])).map(({ place, photo }, i) => (
             <span key={place}>
               {i > 0 && "; "}
               <a href={photoPage(photo.file)} className="underline">{place}</a> by {photo.author},{" "}
