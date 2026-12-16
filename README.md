@@ -34,7 +34,7 @@ Add `<live address>/api/auth/callback/google` to the Google OAuth client.
 - [x] Phase 2: database
 - [x] Phase 3: Google sign-in
 - [x] Phase 4: app shell
-- [ ] Phase 5: model picker
+- [x] Phase 5: model picker
 - [ ] Phase 6: chat engine
 - [ ] Phase 7: chat screens
 - [ ] Phase 8: limits, errors, deploy

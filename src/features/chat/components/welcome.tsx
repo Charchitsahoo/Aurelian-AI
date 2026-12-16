@@ -1,6 +1,7 @@
 import { ArrowUp, BookOpen, Code, Lightbulb, PenLine } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ModelSelect } from "@/features/models/components/model-select";
 
 const ideas = [
   { icon: BookOpen, text: "Explain a topic simply" },
@@ -26,17 +27,20 @@ export function Welcome({ name }: { name: string }) {
       </div>
 
       <div>
-        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2">
+        <div className="rounded-2xl border bg-card p-2">
           <textarea
             aria-label="Message"
             placeholder="Ask anything…"
             rows={2}
             disabled
-            className="flex-1 resize-none bg-transparent px-2 py-1 text-sm outline-none disabled:cursor-not-allowed"
+            className="w-full resize-none bg-transparent px-2 py-1 text-sm outline-none disabled:cursor-not-allowed"
           />
-          <Button size="icon" aria-label="Send" disabled>
-            <ArrowUp />
-          </Button>
+          <div className="flex items-center justify-between">
+            <ModelSelect />
+            <Button size="icon" aria-label="Send" disabled>
+              <ArrowUp />
+            </Button>
+          </div>
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">Sending messages is not available yet.</p>
       </div>
