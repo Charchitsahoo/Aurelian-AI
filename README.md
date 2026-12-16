@@ -33,7 +33,7 @@ Add `<live address>/api/auth/callback/google` to the Google OAuth client.
 - [x] Phase 1: project setup
 - [x] Phase 2: database
 - [x] Phase 3: Google sign-in
-- [ ] Phase 4: app shell
+- [x] Phase 4: app shell
 - [ ] Phase 5: model picker
 - [ ] Phase 6: chat engine
 - [ ] Phase 7: chat screens
