@@ -2,6 +2,7 @@ import {
   convertToModelMessages,
   createUIMessageStreamResponse,
   generateId,
+  smoothStream,
   streamText,
   toUIMessageStream,
   type ToolSet,
@@ -76,6 +77,8 @@ export async function POST(request: Request) {
     messages: await convertToModelMessages(history),
     // A refused request goes to the next model, so there is no point repeating it.
     maxRetries: 0,
+    // Models send text in uneven bursts. This passes it on a word at a time.
+    experimental_transform: smoothStream({ chunking: "word", delayInMs: 8 }),
     onError: ({ error }) =>
       console.error("AI request failed:", error instanceof Error ? error.message : error),
   });

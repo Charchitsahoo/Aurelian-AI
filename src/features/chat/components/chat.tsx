@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
+import { ArrowDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Composer } from "@/features/chat/components/composer";
@@ -17,7 +18,10 @@ const textOf = (message: ChatMessage) =>
 
 export function Chat({ chatId, initialMessages }: { chatId: string; initialMessages: ChatMessage[] }) {
   const router = useRouter();
-  const bottom = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Whether to keep following the reply. Scrolling up turns it off.
+  const following = useRef(true);
+  const [atBottom, setAtBottom] = useState(true);
   const started = useRef(false);
 
   const [transport] = useState(
@@ -42,6 +46,8 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
     id: chatId,
     messages: initialMessages,
     transport,
+    // Redraws at most 20 times a second, however fast the words arrive.
+    throttle: 50,
     // Moves this chat to the top of the sidebar.
     onFinish: () => router.refresh(),
   });
@@ -54,9 +60,23 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
     setTimeout(() => void regenerate(), 0);
   }, [chatId, regenerate]);
 
-  useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (box && following.current) box.scrollTop = box.scrollHeight;
+  }, [messages, status]);
+
+  function onScroll() {
+    const box = scroller.current!;
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    following.current = near;
+    setAtBottom(near);
+  }
+
+  function scrollToBottom() {
+    following.current = true;
+    setAtBottom(true);
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
+  }
 
   const busy = status === "submitted" || status === "streaming";
   const last = messages.at(-1);
@@ -67,18 +87,24 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4" aria-live="polite">
+      <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4" aria-live="polite" aria-busy={busy}>
           {messages.filter((message) => textOf(message)).map((message) => (
             <Message
               key={message.id}
               role={message.role}
               text={textOf(message)}
               model={message.metadata?.model}
+              streaming={status === "streaming" && message === last && message.role === "assistant"}
             />
           ))}
           {busy && noReply && (
-            <p className="animate-pulse text-sm text-muted-foreground">Thinking…</p>
+            <div className="typing flex h-6 items-center gap-1" role="status">
+              <span className="sr-only">Thinking…</span>
+              <span />
+              <span />
+              <span />
+            </div>
           )}
           {unanswered && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
@@ -96,11 +122,25 @@ export function Chat({ chatId, initialMessages }: { chatId: string; initialMessa
               </Button>
             </div>
           )}
-          <div ref={bottom} />
         </div>
       </div>
-      <div className="mx-auto w-full max-w-2xl p-4 pt-0">
-        <Composer onSend={(text) => void sendMessage({ text })} busy={busy} onStop={() => void stop()} />
+      <div className="relative mx-auto w-full max-w-2xl p-4 pt-0">
+        {!atBottom && (
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Scroll to latest"
+            className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full bg-card shadow-md"
+            onClick={scrollToBottom}
+          >
+            <ArrowDown />
+          </Button>
+        )}
+        <Composer
+          onSend={(text) => {
+            scrollToBottom();
+            void sendMessage({ text });
+          }} busy={busy} onStop={() => void stop()} />
       </div>
     </div>
   );

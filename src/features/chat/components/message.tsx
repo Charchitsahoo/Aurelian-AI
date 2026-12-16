@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 
 import { modelName } from "@/features/models/models";
 
-type Props = { role: string; text: string; model?: string };
+type Props = { role: string; text: string; model?: string; streaming?: boolean };
 
 const components: Components = {
   a: ({ href, children }) => (
@@ -14,7 +14,7 @@ const components: Components = {
   ),
 };
 
-export const Message = memo(function Message({ role, text, model }: Props) {
+export const Message = memo(function Message({ role, text, model, streaming }: Props) {
   if (role === "user") {
     return (
       <div className="ml-auto max-w-[85%] rounded-2xl bg-accent px-4 py-2 break-words whitespace-pre-wrap text-accent-foreground">
@@ -25,7 +25,7 @@ export const Message = memo(function Message({ role, text, model }: Props) {
 
   return (
     <div className="min-w-0 break-words">
-      <div className="markdown">
+      <div className={streaming ? "markdown streaming" : "markdown"}>
         {/* Images are left out: loading one would contact whatever address the reply names. */}
         <Markdown remarkPlugins={[remarkGfm]} components={components} disallowedElements={["img"]}>
           {text}

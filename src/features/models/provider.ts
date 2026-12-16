@@ -12,7 +12,7 @@ import type {
 import { models, type Model } from "@/features/models/models";
 
 /** How long a model may stay silent before the next one is tried. */
-const SILENCE_LIMIT_MS = 15_000;
+const SILENCE_LIMIT_MS = 10_000;
 
 function isConfigured(model: Model) {
   return Boolean(
@@ -39,17 +39,28 @@ export function candidates(selectedId: string) {
     .filter(isConfigured);
 }
 
+function quickReplyOptions(model: Model): NonNullable<LanguageModelV4CallOptions["providerOptions"]> {
+  return model.provider === "google"
+    ? { google: { thinkingConfig: { thinkingLevel: model.thinking } } }
+    : { openrouter: { reasoningEffort: model.thinking } };
+}
+
 /**
  * Starts a reply and waits for its first words, so that a model which fails, stalls or
  * sends nothing can still be replaced. After that the reply is passed through untouched.
  */
 async function start(model: Model, options: LanguageModelV4CallOptions) {
+  const startedAt = Date.now();
   const silence = new AbortController();
   const timer = setTimeout(() => silence.abort(), SILENCE_LIMIT_MS);
   const signals = options.abortSignal ? [options.abortSignal, silence.signal] : [silence.signal];
 
   try {
-    const result = await create(model).doStream({ ...options, abortSignal: AbortSignal.any(signals) });
+    const result = await create(model).doStream({
+      ...options,
+      providerOptions: { ...options.providerOptions, ...quickReplyOptions(model) },
+      abortSignal: AbortSignal.any(signals),
+    });
     const reader = result.stream.getReader();
     const early: LanguageModelV4StreamPart[] = [];
 
@@ -62,6 +73,9 @@ async function start(model: Model, options: LanguageModelV4CallOptions) {
       if (value.type === "reasoning-delta") clearTimeout(timer);
       if (value.type === "text-delta" && value.delta) break;
     }
+
+    // Shows up in the server logs, to compare how fast the models are.
+    console.info(`${model.id}: first words after ${Date.now() - startedAt} ms`);
 
     const stream = new ReadableStream<LanguageModelV4StreamPart>({
       start(controller) {
