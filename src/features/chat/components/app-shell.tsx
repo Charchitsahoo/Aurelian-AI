@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { ModelSelect } from "@/features/models/components/model-select";
 import { cn } from "@/lib/utils";
 
-type Props = { chatList: React.ReactNode; userMenu: React.ReactNode; children: React.ReactNode };
+type Props = { chatList: React.ReactNode; userMenu: React.ReactNode; children: React.ReactNode; isAdmin: boolean };
 
-export function AppShell({ chatList, userMenu, children }: Props) {
+export function AppShell({ chatList, userMenu, children, isAdmin }: Props) {
   // `open` is the drawer on small screens. `collapsed` hides the sidebar on wide ones.
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -96,12 +96,16 @@ export function AppShell({ chatList, userMenu, children }: Props) {
 
           <div>
             {userMenu}
-            <Link
-              href="/privacy"
-              className="mt-2 block text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
-            >
-              Privacy
-            </Link>
+            <p className="mt-2 flex justify-center gap-4 text-xs text-muted-foreground">
+              {isAdmin && (
+                <Link href="/admin" className="underline-offset-4 hover:underline">
+                  Admin dashboard
+                </Link>
+              )}
+              <Link href="/privacy" className="underline-offset-4 hover:underline">
+                Privacy
+              </Link>
+            </p>
           </div>
         </aside>
       </div>

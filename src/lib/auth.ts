@@ -24,6 +24,22 @@ function createAuth() {
         prompt: "select_account",
       },
     },
+    databaseHooks: {
+      session: {
+        create: {
+          after: async (session) => {
+            // Keeping the history must never stop someone signing in.
+            try {
+              await getDb().login.create({
+                data: { userId: session.userId, userAgent: session.userAgent },
+              });
+            } catch (error) {
+              console.error("Could not record the sign-in", error);
+            }
+          },
+        },
+      },
+    },
     // Must stay last so server actions can set cookies.
     plugins: [nextCookies()],
   });

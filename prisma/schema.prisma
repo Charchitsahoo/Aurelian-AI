@@ -21,6 +21,7 @@ model User {
   accounts      Account[]
   chats         Chat[]
   usage         Usage[]
+  logins        Login[]
 
   @@map("user")
 }
@@ -108,4 +109,17 @@ model Usage {
 
   @@id([userId, day])
   @@map("usage")
+}
+
+// One row per sign-in. Sessions are removed on sign-out, so history is kept here.
+model Login {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  userAgent String?
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("login")
 }

@@ -17,7 +17,15 @@ export default function PrivacyPage() {
       <h2 className="font-semibold">What is stored</h2>
       <p>
         Your name, email address, profile picture, sign-in sessions (including IP address and
-        browser type), your chats and how many messages you send each day.
+        browser type), a history of when you signed in, your chats and how many messages you send
+        each day.
+      </p>
+
+      <h2 className="font-semibold">What the administrator sees</h2>
+      <p>
+        The person who runs this app has a dashboard showing your name, email address, when you
+        joined, signed in and were last active, your device type, and how many chats and messages
+        you have. The dashboard does not show what you wrote.
       </p>
 
       <h2 className="font-semibold">Who else receives your messages</h2>

@@ -5,6 +5,7 @@ A multi-user AI chat app with live streaming replies, saved history and automati
 ## Features
 
 - An animated, Edinburgh-themed landing page
+- A private admin dashboard with users, sign-in history and usage
 - Google sign-in, with each user's chats private to them
 - Replies that stream in as they are written, formatted with Markdown
 - A choice of models, with automatic backup when one is busy, silent or out of free quota
